@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  email    String  @unique
+  password String
+  items    Item[]
+}
+
+model Item {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+
+  amount    Int
+  type      String   // "income" or "expense"
+  event     String   // 項目名（おやつ代など）
+  memo      String?  // 詳細メモ
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,41 @@
+<section class="detail-card">
+  <% if (!editMode) { %>
+    <h2>収支詳細</h2>
+    <dl>
+      <dt>ID</dt><dd><%= item.id %></dd>
+      <dt>日付</dt><dd><%= item.createdAt.toISOString().slice(0,10) %></dd>
+      <dt>項目</dt><dd><%= item.event %></dd>
+      <dt>区分</dt><dd><%= item.type === 'income' ? '収入' : '支出' %></dd>
+      <dt>金額</dt><dd><%= item.amount.toLocaleString() %> 円</dd>
+      <dt>メモ</dt><dd><%= item.memo || '（なし）' %></dd>
+    </dl>
+    <div class="detail-actions">
+      <a href="/items/<%= item.id %>/edit" class="btn">編集する</a>
+      <a href="/items" class="btn-secondary">一覧に戻る</a>
+    </div>
+  <% } else { %>
+    <h2>収支編集</h2>
+    <form method="post" action="/items/<%= item.id %>/edit" class="form">
+      <label>金額
+        <input type="number" name="amount" value="<%= item.amount %>" required />
+      </label>
+      <label>区分
+        <select name="type" required>
+          <option value="income" <%= item.type === 'income' ? 'selected' : '' %>>収入</option>
+          <option value="expense" <%= item.type === 'expense' ? 'selected' : '' %>>支出</option>
+        </select>
+      </label>
+      <label>項目名
+        <input type="text" name="event" value="<%= item.event %>" />
+      </label>
+      <label>日付
+        <input type="date" name="createdAt" value="<%= item.createdAt.toISOString().slice(0,10) %>" />
+      </label>
+      <label>メモ
+        <textarea name="memo" rows="4"><%= item.memo || '' %></textarea>
+      </label>
+      <button type="submit">更新</button>
+      <a href="/items/detail?id=<%= item.id %>" class="btn-secondary">キャンセル</a>
+    </form>
+  <% } %>
+</section>

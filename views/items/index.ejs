@@ -1,0 +1,90 @@
+<section class="summary">
+  <div class="summary-item income">
+    <span>総収入</span>
+    <strong><%= totalIncome.toLocaleString() %> 円</strong>
+  </div>
+  <div class="summary-item expense">
+    <span>総支出</span>
+    <strong><%= totalExpense.toLocaleString() %> 円</strong>
+  </div>
+  <div class="summary-item balance">
+    <span>残高</span>
+    <strong><%= balance.toLocaleString() %> 円</strong>
+  </div>
+</section>
+
+<section class="filters">
+  <form method="get" action="/items" class="filters-form">
+    <div class="filter-group">
+      <label>区分</label>
+      <select name="type" onchange="this.form.submit()">
+        <option value="all" <%= filter.type === 'all' ? 'selected' : '' %>>すべて</option>
+        <option value="income" <%= filter.type === 'income' ? 'selected' : '' %>>収入のみ</option>
+        <option value="expense" <%= filter.type === 'expense' ? 'selected' : '' %>>支出のみ</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>開始日</label>
+      <input type="date" name="startDate" value="<%= filter.startDate %>" />
+    </div>
+    <div class="filter-group">
+      <label>終了日</label>
+      <input type="date" name="endDate" value="<%= filter.endDate %>" />
+    </div>
+    <button type="submit">適用</button>
+  </form>
+</section>
+
+<section class="new-item">
+  <h2>収支を追加</h2>
+  <form method="post" action="/items/create" class="form-inline">
+    <input type="number" name="amount" placeholder="金額" required />
+    <select name="type" required>
+      <option value="">区分</option>
+      <option value="income">収入</option>
+      <option value="expense">支出</option>
+    </select>
+    <input type="text" name="event" placeholder="項目名（例：おやつ代）" />
+    <input type="date" name="createdAt" />
+    <input type="text" name="memo" placeholder="メモ" />
+    <button type="submit">追加</button>
+  </form>
+</section>
+
+<section class="list">
+  <h2>収支一覧</h2>
+  <div class="table-card">
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>日付</th>
+          <th>項目</th>
+          <th>区分</th>
+          <th>金額</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (items.length === 0) { %>
+          <tr><td colspan="5">データがありません。</td></tr>
+        <% } %>
+        <% items.forEach(item => { %>
+          <tr class="item-row" data-id="<%= item.id %>">
+            <td><%= item.createdAt.toISOString().slice(0,10) %></td>
+            <td><%= item.event %></td>
+            <td class="<%= item.type === 'income' ? 'tag-income' : 'tag-expense' %>">
+              <%= item.type === 'income' ? '収入' : '支出' %>
+            </td>
+            <td class="amount"><%= item.amount.toLocaleString() %> 円</td>
+            <td>
+              <a href="/items/<%= item.id %>/edit" class="btn-small">編集</a>
+              <form method="post" action="/items/<%= item.id %>/delete" style="display:inline;">
+                <button type="submit" class="btn-small btn-danger" onclick="return confirm('削除しますか？')">削除</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
